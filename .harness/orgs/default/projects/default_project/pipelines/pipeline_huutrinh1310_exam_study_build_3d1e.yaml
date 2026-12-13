@@ -1,0 +1,58 @@
+pipeline:
+  id: pipeline_huutrinh1310_exam_study_build_3d1e
+  name: pipeline_huutrinh1310_exam_study_build_3d1e
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Setup Node
+          id: setup_node
+          run:
+            shell: bash
+            script: |-
+              set -e
+              NODE_VERSION=20
+              wget -q "https://nodejs.org/dist/latest-v${NODE_VERSION}.x/node-v${NODE_VERSION}.13.0-linux-x64.tar.xz" -O /tmp/node.tar.xz
+              sudo rm -rf /opt/node
+              sudo mkdir -p /opt/node
+              sudo tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1
+              export PATH="/opt/node/bin:$PATH"
+              node --version
+              npm --version
+        - name: Install Dependencies
+          id: install_deps
+          run:
+            shell: bash
+            script: |-
+              export PATH="/opt/node/bin:$PATH"
+              npm ci
+        - name: Build
+          id: build
+          run:
+            shell: bash
+            script: |-
+              export PATH="/opt/node/bin:$PATH"
+              npm run build
+        - name: Test
+          id: test
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              export PATH="/opt/node/bin:$PATH"
+              mkdir -p .harness/reports
+              npx vitest run --reporter=junit --outputFile=.harness/reports/junit.xml
+            report:
+              type: junit
+              paths:
+                - .harness/reports/junit.xml
+  tags:
+    onboarding: "true"
