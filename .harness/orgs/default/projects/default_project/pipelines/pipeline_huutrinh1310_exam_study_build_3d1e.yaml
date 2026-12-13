@@ -19,8 +19,8 @@ pipeline:
             shell: bash
             script: |-
               set -e
-              NODE_VERSION=20
-              wget -q "https://nodejs.org/dist/latest-v${NODE_VERSION}.x/node-v${NODE_VERSION}.13.0-linux-x64.tar.xz" -O /tmp/node.tar.xz
+              NODE_VERSION=20.13.0
+              wget --no-verbose "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -O /tmp/node.tar.xz
               sudo rm -rf /opt/node
               sudo mkdir -p /opt/node
               sudo tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1
